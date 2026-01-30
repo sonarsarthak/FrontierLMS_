@@ -7,7 +7,7 @@ const { initDB } = require('./src/config/db');
 const { seedDatabase } = require('./src/config/seed');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8000;
 
 // Middleware
 app.use(cors());
@@ -332,31 +332,30 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Initialize Next.js
+const next = require('next');
+const dev = process.env.NODE_ENV !== 'production';
+const nextApp = next({ dev, dir: path.join(__dirname, '../frontend') });
+const handle = nextApp.getRequestHandler();
 
-if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-    console.log(`🕒 Started at ${new Date().toISOString()}`);
-    console.log(`🍃 MongoDB initialized`);
-    console.log(`🔗 Health check: http://localhost:${PORT}/api/health`);
-    console.log('\n📋 Core API Routes:');
-    console.log('   POST /api/otp/send-otp - Send OTP for login');
-    console.log('   POST /api/otp/verify-otp - Verify OTP and login');
-    console.log('   POST /api/schools/register - Register new school');
-    console.log('   GET  /api/dashboard - Get dashboard data');
-    console.log('\n📚 Admin Portal Routes:');
-    console.log('   GET  /api/classes - Class management');
-    console.log('   GET  /api/subjects - Subject management');
-    console.log('   GET  /api/homework - Homework management');
-    console.log('   GET  /api/notices - Notice board');
-    console.log('   GET  /api/expenses - Expense tracking');
-    console.log('   GET  /api/income - Income tracking');
-    console.log('   GET  /api/timetable - Timetable management');
-    console.log('   GET  /api/library - Library management');
-    console.log('   GET  /api/hostel - Hostel management');
-    console.log('\n🔐 OTP-based authentication enabled');
+nextApp.prepare().then(() => {
+  // Handle all other requests with Next.js
+  app.all('*', (req, res) => {
+    return handle(req, res);
   });
-}
+
+  if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`🕒 Started at ${new Date().toISOString()}`);
+      console.log(`🍃 MongoDB initialized`);
+      console.log(`✨ Next.js Frontend accessible at http://localhost:${PORT}`);
+      console.log(`🔗 Health check: http://localhost:${PORT}/api/health`);
+    });
+  }
+}).catch(err => {
+  console.error('Error starting server:', err);
+});
 
 module.exports = app;
 // Server verified and active

@@ -5,6 +5,7 @@ const School = require('../models/School');
 const Class = require('../models/Class');
 const Notice = require('../models/Notice');
 const PDFDocument = require('pdfkit');
+const mongoose = require('mongoose');
 
 // Generate Dashboard Report
 exports.generateReport = async (req, res) => {
@@ -72,7 +73,7 @@ exports.getSchoolAdminStats = async (req, res) => {
     const revenueResult = await StudentFee.aggregate([
       {
         $match: {
-          schoolId: req.user.schoolId, // Ensure schoolId is ObjectId if stored as such
+          schoolId: new mongoose.Types.ObjectId(req.user.schoolId), // Ensure schoolId is ObjectId if stored as such
           status: 'paid',
           updatedAt: { $gte: startOfMonth } // Assuming paid date tracks with updatedAt or create a paidDate field
         }
@@ -226,7 +227,12 @@ exports.getDashboardData = async (req, res) => {
 
       case 'school_admin':
         // Get multiple data points for school admin
-        const schoolId = req.user.schoolId;
+        if (!req.user.schoolId) {
+          console.error('❌ School ID missing for school_admin:', req.user._id);
+          return res.status(400).json({ error: 'School ID missing from user profile' });
+        }
+
+        const schoolId = new mongoose.Types.ObjectId(req.user.schoolId);
         const period = req.query.period || 'month';
 
         const totalStudents = await Student.countDocuments({ schoolId });

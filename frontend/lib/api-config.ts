@@ -5,7 +5,7 @@
 
 // Get API URL from environment variable
 // In production (Vercel), if empty, it will use relative paths (same origin)
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || (typeof window !== 'undefined' && window.location.hostname !== 'localhost' ? '' : 'http://127.0.0.1:5000');
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || (typeof window !== 'undefined' && window.location.port === '3000' ? 'http://localhost:8000' : '');
 
 // API endpoint builder helper
 export const getApiUrl = (endpoint: string) => {

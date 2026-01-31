@@ -16,7 +16,16 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Initialize database
-initDB();
+(async () => {
+  try {
+    await initDB();
+    console.log("🍃 MongoDB connected successfully");
+  } catch (err) {
+    console.error("❌ MongoDB connection failed:", err);
+    process.exit(1);
+  }
+})();
+
 
 // Import routes
 const authRoutes = require('./src/routes/auth');
